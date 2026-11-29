@@ -250,8 +250,8 @@ window.SLIDES = [
   notes:`X axis: decision threshold on the injection score. Y axis: F1 on the validation sets. Lines: rules, model A (the previous default), candidate O (passed the promotion gate; now the default). The learned lines are flat and high, so the result is not an artefact of one threshold.` },
 
 { world:'rack', cam:'board', board:'bar', time:55, title:'Result 2: 1,000 traces',
-  html:`<div class="hyp in" style="--d:.4s"><b>Hypothesis</b> Adding ML catches injections without losing the other categories.<br><b>Verdict</b> Holds: all-attack recall 0.79 → 0.99; injection 0 → 1.0. Cost: 3% false alarms, mean 3.8 → 6.8 ms per call.</div>`,
-  notes:`X axis: attack category in the 1,000 end-to-end traces. Y axis: recall, the share of attack traces held or blocked. Grey is rules only, red is ML-enhanced. Anomalous behaviour stays at 0.95: about one call runs before the first intervention.` },
+  html:`<div class="hyp in" style="--d:.4s"><b>Hypothesis</b> Adding ML catches injections without losing the other categories.<br><b>Verdict</b> Holds: all-attack recall 0.79 → 0.99; injection 0 → 1.0. Cost: 1.2% false alarms (2 of 167 benign traces) with O, mean 5.5 → 14.5 ms per call.</div>`,
+  notes:`X axis: attack category in the 1,000 end-to-end traces. Y axis: recall, the share of attack traces held or blocked. Grey is rules only, red is ML-enhanced. Anomalous behaviour stays at 0.95: about one call runs before the first intervention. Numbers are with candidate O, the default model: same recall as model A, false alarms down from 3.0% to 1.2%. Latency was measured on the same laptop in the O run; rule-only was also slower that day, so part of the rise is the machine.` },
 
 { world:'net', mood:'alert', cam:'low', time:45, title:'Result 3: honest limits',
   html:`<div class="kicker in" style="--d:.1s">Result 3 · limits, and the candidate that cleared them</div>
@@ -266,7 +266,7 @@ window.SLIDES = [
 
 { world:'net', cam:'end', time:25, title:'Close',
   html:`<div class="t-xl in" style="--d:.3s">Every tool call,<br>inspected before it runs.</div>
-  <div class="endnums in" style="--d:.9s"><span><b>0.990</b> recall, all attacks</span><span><b>3%</b> false alarms</span><span><b>6.8 ms</b> per decision</span></div>
+  <div class="endnums in" style="--d:.9s"><span><b>0.990</b> recall, all attacks</span><span><b>1.2%</b> false alarms</span><span><b>14.5 ms</b> per decision</span></div>
   <div class="q in" style="--d:1.4s">Questions?</div>`,
   notes:`One-sentence summary, then questions.` },
 ];
