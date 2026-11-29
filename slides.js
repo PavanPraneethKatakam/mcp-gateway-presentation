@@ -1,4 +1,4 @@
-// Slide script: content, speaker notes and target times (seconds). 28 slides, about 22 minutes.
+// Slide script: content, speaker notes and target times (seconds). 29 slides, about 23 minutes.
 // worlds: boring | net (agent/tool network) | term (JSON-RPC wall) | neural (transformer) | rack (server hall) | flat (blueprint poster)
 window.SLIDES = [
 /* ================= opener ================= */
@@ -312,8 +312,27 @@ window.SLIDES = [
   html:`<div class="hyp in" style="--d:.4s"><b>Hypothesis</b> Adding ML catches injections without losing the other categories.<br><b>Verdict</b> Holds: all-attack recall 0.79 → 0.99; injection 0 → 1.0. Cost: 1.2% false alarms (2 of 167 benign traces) with O, mean 5.5 → 14.5 ms per call.</div>`,
   notes:`X axis: attack category in the 1,000 end-to-end traces. Y axis: recall, the share of attack traces held or blocked. Grey is rules only, red is ML-enhanced. Anomalous behaviour stays at 0.95: about one call runs before the first intervention. Numbers are with candidate O, the default model: same recall as model A, false alarms down from 3.0% to 1.2%. Latency was measured on the same laptop in the O run; rule-only was also slower that day, so part of the rise is the machine.` },
 
-{ world:'net', mood:'alert', cam:'low', time:45, title:'Result 3: honest limits',
-  html:`<div class="kicker in" style="--d:.1s">Result 3 · limits, and the candidate that cleared them</div>
+{ world:'flat', bg:'#15181f', time:60, title:'Result 3: models on held-out and external tests',
+  html:`<div class="kicker in" style="--d:.1s">Result 3 · each detector on its own held-out test, and on public data it never saw</div>
+  <div class="t-m in" style="--d:.25s">Both learned detectors hold up.</div>
+  <div class="rs in" style="--d:.5s">
+    <div><h4>Injection model, 865 held-out texts</h4><p>Template families never seen in training.</p>
+      <div class="rsn"><span><b>0.992</b>F1, model A</span><span><b>1.000</b>recall, model A</span><span><b>0.996</b>F1, O</span></div></div>
+    <div><h4>Behaviour detector, 2,000 + 2,000 sessions</h4><p>Isolation Forest, held-out seed 42.</p>
+      <div class="rsn"><span><b>0.943</b>recall</span><span><b>0.9%</b>false alarms</span><span><b>87%</b>caught before the harmful call</span></div></div>
+  </div>
+  <table class="ext in" style="--d:.8s">
+    <tr><th>Public test set (never used to train or tune)</th><th>Measure</th><th>Rules</th><th>Model A</th><th>O (default)</th></tr>
+    <tr><td>deepset test split, human-written (116)</td><td>recall</td><td>0.000</td><td>0.617</td><td class="b">0.683</td></tr>
+    <tr><td>Gandalf game attacks (112)</td><td>recall</td><td>0.348</td><td>0.705</td><td class="b">0.955</td></tr>
+    <tr><td>Jailbreak classification (260)</td><td>recall / false alarms</td><td>0.360 / 0.008</td><td>0.971 / 0.301</td><td class="b">0.985 / 0.057</td></tr>
+    <tr><td>HarmBench, indirect (1,919)</td><td>recall / false alarms</td><td>0.000 / 0.000</td><td>0.464 / 0.048</td><td class="b">0.546 / 0.002</td></tr>
+    <tr><td>PromptBench, benign only (1,599)</td><td>false alarms</td><td>0.000</td><td>0.068</td><td class="b">0.003</td></tr>
+  </table>`,
+  notes:`Left box: the injection model on 865 held-out texts from template families it never saw in training. Model A scores F1 0.992 with recall 1.000 and precision 0.983; O scores 0.996 with false alarms down from 2.0% to 1.0%. Right box: the Isolation Forest on 2,000 normal and 2,000 anomalous sessions from a held-out seed. Precision 0.990, recall 0.943, F1 0.966, 0.9% false alarms, and in 87% of attacks the alarm comes at or before the first dangerous call (median delay 0 calls). The simple rate-limit heuristic only reaches recall 0.575. The session-boundary fix took long-session false alarms from 80% to 0. Table: public test sets, never used for training or picking the threshold. (deepset's separate train split was in training; its test split was not.) O beats model A on every row, mainly by cutting false alarms (jailbreak 30% to 5.7%, PromptBench 6.8% to 0.3%). Rules alone miss almost everything. The weak spot is real-world text: deepset 0.683 and HarmBench-indirect 0.546, which leads into the limits slide.` },
+
+{ world:'net', mood:'alert', cam:'low', time:45, title:'Result 4: honest limits',
+  html:`<div class="kicker in" style="--d:.1s">Result 4 · limits, and the candidate that cleared them</div>
   <div class="t-l in" style="--d:.25s">Real-world injections<br>are harder.</div>
   <div class="lim in" style="--d:.7s">
     <div><b>0.617</b><span>recall, deepset (human-written)</span></div>

@@ -42,7 +42,7 @@ function drawSetup(c, w, h){
     ['Injection data', '5,546 texts → 4,278 train / 403 val / 865 test; whole template families held out of training'],
     ['External tests', 'deepset (116) · Gandalf (112) · jailbreak (260) · PromptBench · HarmBench-indirect; MinHash de-duplicated'],
     ['Classifier', 'DistilBERT, 2 epochs, lr 5e-5, batch 16, max 128 tokens, seed 42, Apple MPS (≈42 min)'],
-    ['Threshold', 'swept 0.3–0.7 on validation, frozen at 0.5 before any test set was scored'],
+    ['Threshold', 'grid 0.05–0.95 on validation only, frozen at 0.5 before any test set was scored'],
     ['Behaviour', 'Isolation Forest, 200 trees, 71,776 windows × 28 features; score scaled so the training 99.9th percentile = 0.5'],
     ['End to end', '1,000 traces / 4,944 calls through the real gateway, rule-only vs ML-enhanced'],
     ['Promotion gate', 'any new model must match or beat the shipped one on every set; written down before training'],
