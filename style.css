@@ -215,3 +215,42 @@ body.light #poster::before{background-image:linear-gradient(rgba(20,22,28,.08) 1
 .proto p{margin:0;font:400 22px/1.42 Geist;color:rgba(255,255,255,.86)}
 
 body.boardview #frame .layer{background:none!important}
+/* architecture 1: layered components */
+.layers{position:absolute;left:124px;top:290px;width:1672px;display:flex;flex-direction:column;gap:18px}
+.lrow{display:flex;gap:16px;align-items:stretch}
+.lrow>span{flex:0 0 150px;display:flex;align-items:center;font:500 19px "Geist Mono";text-transform:uppercase;letter-spacing:.1em;color:#8fb0ff;border-right:2px solid rgba(143,176,255,.5);padding-right:12px}
+.lrow>div{flex:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(160,190,255,.3);border-radius:10px;padding:14px 18px}
+.lrow>div.wide{flex:2.1}
+.lrow>div.key{border-color:#ffd37a;background:rgba(255,211,122,.1)}
+.lrow.gw>div{border-color:#ef4a2a;background:rgba(239,74,42,.12)}
+.lrow.ev>div{border-style:dashed}
+.lrow h4{margin:0 0 4px;font:500 25px Sora;letter-spacing:-.02em;color:#fff}
+.lrow p{margin:0;font:400 19px/1.35 Geist;color:rgba(255,255,255,.82)}
+/* architecture 2: trust zones + data flow */
+.zones{position:absolute;left:124px;top:300px;width:1672px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.zones>div{border-radius:10px;padding:20px 24px;background:rgba(255,255,255,.06);border-top:6px solid;min-height:250px}
+.zones b{font:500 19px "Geist Mono";text-transform:uppercase;letter-spacing:.1em}
+.zones h4{margin:8px 0 8px;font:500 32px Sora;letter-spacing:-.02em;color:#fff}
+.zones p{margin:0;font:400 22px/1.4 Geist;color:rgba(255,255,255,.85)}
+.z-t{border-color:#3ecf8e!important}.z-t b{color:#3ecf8e}
+.z-s{border-color:#ffd37a!important}.z-s b{color:#ffd37a}
+.z-u{border-color:#ef4a2a!important}.z-u b{color:#ff8a6b}
+.z-x{border-color:#8fb0ff!important}.z-x b{color:#8fb0ff}
+.dflow{position:absolute;left:124px;top:640px;width:1672px;display:grid;grid-template-columns:repeat(4,1fr);gap:36px}
+.dflow>div{position:relative;background:rgba(8,10,20,.6);border:1.5px solid rgba(160,190,255,.35);border-radius:10px;padding:18px 22px;min-height:150px}
+.dflow>div:not(:last-child)::after{content:"→";position:absolute;right:-30px;top:50%;transform:translateY(-50%);font:500 28px Geist;color:#8fb0ff}
+.dflow b{font:500 26px Sora;color:#fff}
+.dflow p{margin:8px 0 0;font:400 21px/1.4 Geist;color:rgba(255,255,255,.82)}
+/* architecture 3: state table + deployment stack */
+.kv.st{top:300px;width:840px;font-size:23px}
+.kv.st th{width:170px}
+.kv.st code{font:500 20px "Geist Mono";color:#ffd37a}
+.dep{position:absolute;left:1010px;top:300px;width:786px;display:flex;flex-direction:column;gap:14px}
+.dep>div{position:relative;border-radius:10px;padding:14px 20px;background:rgba(255,255,255,.06);border:1.5px solid rgba(160,190,255,.35)}
+.dep>div:nth-child(-n+2)::after{content:"↓";position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);font:500 20px Geist;color:#8fb0ff}
+.dep h4{margin:0;font:500 26px Sora;letter-spacing:-.02em;color:#fff}
+.dep p{margin:4px 0 0;font:400 20px Geist;color:rgba(255,255,255,.8)}
+.dep .d-edge{border-color:#3ecf8e}.dep .d-opt{border-style:dashed}
+.dep .d-core{border-color:#ef4a2a;background:rgba(239,74,42,.12)}
+.d-pair{display:flex;gap:12px;margin-top:10px}
+.d-pair span{font:500 18px "Geist Mono";color:#ffd37a;border:1px solid rgba(255,211,122,.5);border-radius:6px;padding:4px 12px}

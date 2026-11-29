@@ -1,4 +1,4 @@
-// Slide script: content, speaker notes and target times (seconds). 25 slides, about 15 minutes.
+// Slide script: content, speaker notes and target times (seconds). 28 slides, about 22 minutes.
 // worlds: boring | net (agent/tool network) | term (JSON-RPC wall) | neural (transformer) | rack (server hall) | flat (blueprint poster)
 window.SLIDES = [
 /* ================= opener ================= */
@@ -101,7 +101,66 @@ window.SLIDES = [
   html:`<div class="kicker in" style="--d:.1s">Method · end-to-end architecture</div>
   <div class="t-m arch in" style="--d:.25s">One enforcement point between agents and tools.</div>
   <div class="arch-cap in" style="--d:1s">Agents never hold a reference to a tool: the only path to one is through the gateway, so mediation is structural. Blue pulses are allowed calls; red pulses are blocked before the tool runs. Every decision is written to the audit log.</div>`,
-  notes:`Left to right: LangGraph agents (research, data, admin), the gateway client that builds a ToolCallRequest with session context, the gateway, the sandboxed MCP tools, then the output guard that re-scans results. The next slide opens up the gateway box.` },
+  notes:`Left to right: LangGraph agents (research, data, admin), the gateway client that builds a ToolCallRequest with session context, the gateway, the sandboxed MCP tools, then the output guard that re-scans results. The next three slides go one level deeper: the components, the trust boundaries, then where state lives and how it is deployed.` },
+{ world:'flat', bg:'#0f2557', time:60, title:'Architecture 1: components',
+  html:`<div class="kicker in" style="--d:.1s">Architecture 1 / 3 · four layers, one path</div>
+  <div class="t-m in" style="--d:.25s">Agents · gateway · tools · evidence.</div>
+  <div class="layers in" style="--d:.6s">
+    <div class="lrow"><span>Agents</span>
+      <div><h4>LangGraph supervisor</h4><p>route → research · data · admin agent</p></div>
+      <div><h4>Agent loop</h4><p>plan → act → observe, one tool call per act</p></div>
+      <div class="key"><h4>GatewayToolClient</h4><p>the only handle an agent has: builds a ToolCallRequest with session, task, prior output</p></div></div>
+    <div class="lrow gw"><span>Gateway</span>
+      <div><h4>Auth + limits</h4><p>API key → role, agent identity bound to the key, rate and size limits</p></div>
+      <div><h4>6 analyzers</h4><p>in parallel, 5 s timeout each</p></div>
+      <div><h4>Scorer + decision</h4><p>weighted + peak + floors → 4 tiers</p></div>
+      <div><h4>Approval queue</h4><p>held calls, re-checked before they run</p></div>
+      <div><h4>Output guard</h4><p>re-scans tool results before the agent sees them</p></div></div>
+    <div class="lrow"><span>Tools</span>
+      <div><h4>MCPToolExecutor</h4><p>speaks MCP to the tool server, never calls a function directly</p></div>
+      <div class="wide"><h4>Sandboxed MCP server · 10 tools</h4><p>files and SQLite in a workspace; HTTP mocked; e-mail and shell simulated</p></div></div>
+    <div class="lrow ev"><span>Evidence</span>
+      <div><h4>policy.yaml</h4><p>registry, manifests, weights, thresholds; version + hash on every decision</p></div>
+      <div><h4>State store</h4><p>sessions, taint, approvals, rate limits</p></div>
+      <div><h4>Audit store</h4><p>append-only, hash-chained events</p></div>
+      <div><h4>Telemetry + console</h4><p>OTel spans, JSON logs, metrics, web UI</p></div></div>
+  </div>`,
+  notes:`Read it top to bottom as one call. An agent decides on a tool call; its only handle is the GatewayToolClient, so there is no way around the gateway. In the gateway the call is authenticated, analysed by six analyzers, scored and decided. Allowed calls go to the executor, which speaks MCP to a sandboxed tool server; held calls wait in the approval queue. The result goes back through the output guard. The bottom row is the evidence layer: the policy that drives every decision, the state store, the append-only audit log and telemetry. The gateway also runs as an in-process library with the same pipeline.` },
+
+{ world:'flat', bg:'#0f2557', time:55, title:'Architecture 2: trust boundaries',
+  html:`<div class="kicker in" style="--d:.1s">Architecture 2 / 3 · what is trusted, and what happens to the data</div>
+  <div class="t-m in" style="--d:.25s">Trust the policy, not the content.</div>
+  <div class="zones in" style="--d:.6s">
+    <div class="z-t"><b>Trusted</b><h4>Principal + policy</h4><p>the user's task string; policy.yaml (registry, manifests, thresholds, allowlists)</p></div>
+    <div class="z-s"><b>Semi-trusted</b><h4>The agent</h4><p>follows its task but can be manipulated by what it reads; never trusted to stay inside its manifest</p></div>
+    <div class="z-u"><b>Untrusted</b><h4>All content</h4><p>tool outputs, web pages, documents, unregistered tool descriptions, argument text</p></div>
+    <div class="z-x"><b>Sandbox</b><h4>The tools</h4><p>contains the damage of a call the gateway allowed</p></div>
+  </div>
+  <div class="dflow in" style="--d:1s">
+    <div><b>Raw arguments</b><p>used only to analyse and execute</p></div>
+    <div><b>Redacted copy</b><p>what logs, audit and the approval view store</p></div>
+    <div><b>Held request</b><p>encrypted (Fernet), HMAC-bound, deleted on approve, deny or expiry</p></div>
+    <div><b>Tool output</b><p>output guard strips instructions; ≥ 0.6 taints the session</p></div>
+  </div>`,
+  notes:`This is the threat model in one picture. Policy and the user's own task are trusted. The agent is only semi-trusted: it does its job, but whatever it reads can steer it, so its manifest is enforced by the gateway, not by the agent. Everything the agent reads or writes as content is untrusted and scored. The bottom row follows the data: raw arguments never reach a log; what is stored is a redacted copy; a held call's raw request is encrypted and bound by HMAC to that exact request, so it cannot be swapped before approval; and tool output is re-scanned, because that is where indirect injection arrives.` },
+
+{ world:'flat', bg:'#0f2557', time:55, title:'Architecture 3: state + deployment',
+  html:`<div class="kicker in" style="--d:.1s">Architecture 3 / 3 · where state lives, how it is deployed</div>
+  <div class="t-m in" style="--d:.25s">Shared state, tamper-evident log.</div>
+  <table class="kv st in" style="--d:.6s">
+    <tr><th>Sessions</th><td>history window + injection taint</td></tr>
+    <tr><th>Approvals</th><td>compare-and-set: no double approval</td></tr>
+    <tr><th>Backends</th><td>memory (dev) · SQLite WAL (one host) · Redis (many hosts)</td></tr>
+    <tr><th>Audit</th><td>SQLite, UPDATE/DELETE rejected, SHA-256 chain, <code>/audit/verify</code></td></tr>
+  </table>
+  <div class="dep in" style="--d:.9s">
+    <div class="d-edge"><h4>Caddy</h4><p>TLS, the only published port</p></div>
+    <div class="d-opt"><h4>oauth2-proxy + Keycloak</h4><p>OIDC sign-in for people (optional)</p></div>
+    <div class="d-core"><h4>Gateway · FastAPI</h4><p>not reachable from the host directly</p><div class="d-pair"><span>Redis</span><span>console</span></div></div>
+    <div class="d-opt"><h4>Ops sidecar</h4><p>off-box audit copy, backups, e-mail alerts</p></div>
+  </div>
+  <div class="foot in" style="--d:1.2s;top:930px">Docker Compose: tested locally; once ran on one Azure VM (34/34 public checks). Not validated with real agent traffic.</div>`,
+  notes:`Left: everything that changes at runtime lives in one state store, so any number of gateway processes can serve the same sessions. Approvals change state with compare-and-set, so two reviewers cannot both approve one call. The audit log is append-only: the database rejects updates and deletes, and every row is hash-chained, so tampering shows up in /audit/verify. Right: the production compose stack. Only the Caddy proxy is published; people sign in through Keycloak; the ops sidecar copies the audit chain off the machine, so even rewriting the whole chain on the box is detected. Honest scope: tested locally in Docker, ran on one Azure VM, not real agent traffic.` },
 
 { world:'flat', bg:'#0f2557', time:55, title:'Method: request lifecycle',
   html:`<div class="kicker in" style="--d:.1s">Method · what happens to one tool call</div>
