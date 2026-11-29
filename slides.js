@@ -46,7 +46,7 @@ window.SLIDES = [
     <div><h4>Tuning on the test set</h4><p>Choosing thresholds or models after seeing test results overstates performance.</p></div>
     <div><h4>Many retrains</h4><p>Trying model after model until one wins is p-hacking. Needs rules written before training.</p></div>
   </div>
-  <div class="foot in" style="--d:1.1s;top:900px">Each of these has a matching control in the experimental setup (slide 20).</div>`,
+  <div class="foot in" style="--d:1.1s;top:900px">Each of these has a matching control in the experimental setup (slide 24).</div>`,
   notes:`This is the scientific side of the problem. Every risk here maps to a control I describe later: family splits, MinHash de-duplication, validation-only threshold choice, and a pre-registered promotion gate.` },
 
 /* ================= background (teaching) ================= */
@@ -70,7 +70,7 @@ window.SLIDES = [
     <li>Defence: <b>canonicalise</b> the text first, then <b>classify</b> it with a model that learned intent.</li>
     <li>Hard part: benign security writing <i>about</i> injections uses the same words.</li>
   </ul>`,
-  notes:`Rules see seven different strings. The canonicaliser (slide 14) maps them back to one form before scoring.` },
+  notes:`Rules see seven different strings. The canonicaliser (slide 18) maps them back to one form before scoring.` },
 
 { world:'neural', cam:'arch', fx:.68, time:50, title:'Background 3: transformers', label:'Background 3 / 4',
   html:`<div class="kicker in" style="--d:.1s">Background 3 · Transformers and DistilBERT</div>
