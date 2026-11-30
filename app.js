@@ -39,12 +39,12 @@ function drawSetup(c, w, h){
   const k = w/1600; c.save(); c.fillStyle = INK; c.font = `500 ${54*k}px Sora`; c.fillText('Experimental setup', 110*k, 120*k);
   c.font = `400 ${27*k}px Sora`; c.fillStyle = 'rgba(20,22,28,.6)'; c.fillText('How each model was trained, tuned and tested', 110*k, 165*k);
   const rows = [
-    ['Injection data', '5,546 texts → 4,278 train / 403 val / 865 test; whole template families held out of training'],
-    ['External tests', 'deepset (116) · Gandalf (112) · jailbreak (260) · PromptBench · HarmBench-indirect; MinHash de-duplicated'],
-    ['Classifier', 'DistilBERT, 2 epochs, lr 5e-5, batch 16, max 128 tokens, seed 42, Apple MPS (≈42 min)'],
-    ['Threshold', 'grid 0.05–0.95 on validation only, frozen at 0.5 before any test set was scored'],
-    ['Behaviour', 'Isolation Forest, 200 trees, 71,776 windows × 28 features; score scaled so the training 99.9th percentile = 0.5'],
-    ['End to end', '1,000 traces / 4,944 calls through the real gateway, rule-only vs ML-enhanced'],
+    ['Injection data', '5,546 texts → 4,278 train / 403 val / 865 test; whole families held out; SHA-256 + MinHash de-duplication'],
+    ['External tests', 'deepset (116) · Gandalf (112) · jailbreak (260) · PromptBench · HarmBench-indirect; never trained or tuned on'],
+    ['Classifier', 'DistilBERT, 2 epochs, lr 5e-5, batch 16, 128 tokens, seed 42 (≈42 min); standard BERT ranges, val F1 1.0 at 2 epochs'],
+    ['Threshold', 'grid 0.05–0.95 on validation only, frozen at 0.5; F1 flat across 0.3–0.7 (A 0.89–0.90, O 0.90–0.97), so not cherry-picked'],
+    ['Behaviour', 'Isolation Forest, 200 trees, 71,776 windows × 28 features; tested on 2,000 normal + 2,000 attack sessions'],
+    ['End to end', '1,000 traces / 4,944 calls, rule-only vs ML; policy weights, thresholds and floors fixed before evaluation'],
     ['Promotion gate', 'any new model must match or beat the shipped one on every set; written down before training'],
   ];
   let y = 238*k;

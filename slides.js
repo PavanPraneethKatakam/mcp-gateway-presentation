@@ -1,4 +1,4 @@
-// Slide script: content, speaker notes and target times (seconds). 29 slides, about 23 minutes.
+// Slide script: content, speaker notes and target times (seconds). 20 slides, about 17 minutes.
 // worlds: boring | net (agent/tool network) | term (JSON-RPC wall) | neural (transformer) | rack (server hall) | flat (blueprint poster)
 window.SLIDES = [
 /* ================= opener ================= */
@@ -25,76 +25,36 @@ window.SLIDES = [
   </div>`,
   notes:`The red node is an external attacker host; red packets are the poisoned flow. The agent did nothing wrong by its own logic. MCP gives agents tools, but nothing decides whether a specific call should run.` },
 
-{ world:'net', cam:'wide', time:45, title:'Problem: technical challenges',
-  html:`<div class="kicker in" style="--d:.1s">Problem statement · technical challenges</div>
-  <div class="t-l in" style="--d:.2s">Decide every tool call<br>before it runs.</div>
-  <div class="grid4 in" style="--d:.7s">
+{ world:'net', cam:'wide', time:60, title:'Problem statement',
+  html:`<div class="kicker in" style="--d:.1s">Problem statement · technical challenges and scientific rigour</div>
+  <div class="t-m in" style="--d:.2s">Decide every call before it runs, and prove it works.</div>
+  <div class="prob in" style="--d:.6s">
+    <div class="lbl">Technical challenges</div>
     <div><h4>No single strong signal</h4><p>Injection, privilege, PII, behaviour and destination each catch only part of the attacks.</p></div>
     <div><h4>Attacks arrive indirectly</h4><p>The instruction sits in a tool's output or description, so the next call looks legitimate.</p></div>
     <div><h4>Adversarial text</h4><p>Zero-width characters, look-alike letters, encodings and paraphrase defeat keyword rules.</p></div>
-    <div><h4>In the request path</h4><p>Every call waits for the decision: it must take milliseconds and fail closed on errors.</p></div>
-  </div>
-  <div class="bigstat in" style="--d:1.2s"><span>0%</span><p>of the 167 prompt-injection traces caught by rules alone</p></div>`,
-  notes:`Four engineering challenges. The 0% is the motivation for learned detection: the rule-only gateway caught none of the injection traces.` },
-
-{ world:'net', cam:'rigor', time:40, title:'Problem: scientific rigour',
-  html:`<div class="kicker in" style="--d:.1s">Problem statement · scientific rigour</div>
-  <div class="t-l in" style="--d:.2s">Easy to fool yourself.</div>
-  <div class="grid4 in" style="--d:.6s;top:420px">
-    <div><h4>No labelled real traffic</h4><p>Real agent attacks are rare and private, so training data must be generated. Risk: learning the generator.</p></div>
+    <div><h4>In the request path</h4><p>Every call waits for the decision: milliseconds, and fail closed on errors.</p></div>
+    <div class="lbl">Scientific rigour: easy to fool yourself</div>
+    <div><h4>No labelled real traffic</h4><p>Real agent attacks are rare and private, so data must be generated. Risk: learning the generator.</p></div>
     <div><h4>Leakage</h4><p>Near-identical phrasings in train and test inflate scores. Needs family splits and de-duplication.</p></div>
     <div><h4>Tuning on the test set</h4><p>Choosing thresholds or models after seeing test results overstates performance.</p></div>
     <div><h4>Many retrains</h4><p>Trying model after model until one wins is p-hacking. Needs rules written before training.</p></div>
   </div>
-  <div class="foot in" style="--d:1.1s;top:900px">Each of these has a matching control in the experimental setup (slide 24).</div>`,
-  notes:`This is the scientific side of the problem. Every risk here maps to a control I describe later: family splits, MinHash de-duplication, validation-only threshold choice, and a pre-registered promotion gate.` },
+  <div class="foot in" style="--d:1.1s;top:905px">Rules alone caught <b>0%</b> of the 167 prompt-injection traces. Each rigour risk has a matching control in the experimental setup (slide 17).</div>`,
+  notes:`Top row: four engineering challenges. The 0% is the motivation for learned detection: the rule-only gateway caught none of the injection traces. Bottom row: the scientific side. Every risk maps to a control I describe later: family splits, MinHash de-duplication, validation-only threshold choice, and a pre-registered promotion gate.` },
 
 /* ================= background (teaching) ================= */
-{ world:'term', cam:'mcp', fx:.74, time:45, title:'Background 1: MCP', label:'Background 1 / 4',
-  html:`<div class="kicker in" style="--d:.1s">Background 1 · Model Context Protocol</div>
-  <div class="t-l in" style="--d:.25s;max-width:820px">How agents get tools.</div>
-  <ul class="pts in" style="--d:.7s;width:800px;top:440px">
+{ world:'term', cam:'mcp', fx:.84, time:60, title:'Background: MCP and prompt injection',
+  html:`<div class="kicker in" style="--d:.1s">Background · Model Context Protocol and indirect prompt injection</div>
+  <div class="t-m in" style="--d:.25s;white-space:nowrap">Data that reads like an order.</div>
+  <ul class="pts tight in" style="--d:.7s;width:760px;top:290px">
     <li>A <b>host</b> runs the LLM; its <b>MCP client</b> talks to <b>MCP servers</b> over JSON-RPC 2.0 (stdio or HTTP).</li>
-    <li><code>tools/list</code> returns each tool's name, JSON input schema and a natural-language <b>description</b>.</li>
-    <li>The model picks a tool; the client sends <code>tools/call</code>; the <b>result text is appended to the model's context</b>.</li>
-    <li>Descriptions and results share one channel with instructions. That is the attack surface.</li>
-  </ul>`,
-  notes:`The wall behind is a real-shaped JSON-RPC exchange: initialize, tools/list, tools/call, and the gateway's verdict lines. The key fact for the rest of the talk: tool text flows into the same context as the user's instructions.` },
-
-{ world:'term', cam:'inject', fx:.72, time:40, title:'Background 2: injection', label:'Background 2 / 4',
-  html:`<div class="kicker in" style="--d:.1s">Background 2 · Indirect prompt injection</div>
-  <div class="t-l in" style="--d:.25s;max-width:900px">Data that reads<br>like an order.</div>
-  <ul class="pts in" style="--d:.7s;width:800px">
-    <li>An LLM has no separate data channel: text in a web page, file or tool description can act as an instruction.</li>
-    <li>Attackers <b>obfuscate</b> so keyword rules miss it: the seven cards all say the same thing.</li>
-    <li>Defence: <b>canonicalise</b> the text first, then <b>classify</b> it with a model that learned intent.</li>
+    <li><code>tools/list</code> returns each tool's name, input schema and a natural-language <b>description</b>; <code>tools/call</code> runs it and the <b>result text is appended to the model's context</b>.</li>
+    <li>The LLM has no separate data channel: a web page, file or tool description can act as an <b>instruction</b>. That is indirect prompt injection.</li>
+    <li>Attackers <b>obfuscate</b> (zero-width characters, look-alike letters, encodings) so keyword rules miss it. Defence: <b>canonicalise</b>, then <b>classify</b> intent with a model.</li>
     <li>Hard part: benign security writing <i>about</i> injections uses the same words.</li>
   </ul>`,
-  notes:`Rules see seven different strings. The canonicaliser (slide 18) maps them back to one form before scoring.` },
-
-{ world:'neural', cam:'arch', fx:.68, time:50, title:'Background 3: transformers', label:'Background 3 / 4',
-  html:`<div class="kicker in" style="--d:.1s">Background 3 · Transformers and DistilBERT</div>
-  <div class="t-m in" style="--d:.25s;max-width:760px">How a text classifier reads.</div>
-  <ul class="pts in" style="--d:.7s;width:720px;top:330px">
-    <li>Text is split into <b>WordPiece tokens</b>; each becomes a 768-number vector plus a position.</li>
-    <li><b>Self-attention</b>: every token mixes in information from every other token, weighted by softmax(QKᵀ/√d)·V.</li>
-    <li>DistilBERT stacks <b>6 such layers</b> (12 heads, 66M parameters). The <b>[CLS]</b> vector summarises the input.</li>
-    <li><b>Fine-tuning</b> adds one small head on [CLS] and trains all weights on labelled examples.</li>
-    <li><b>Distillation</b>: a smaller student trained to copy BERT-base. About 40% smaller and 60% faster, keeping about 97% of its accuracy.</li>
-  </ul>`,
-  notes:`Point at the arcs: red arcs are attention from the injected tokens. The classifier does not match keywords; it learns how words relate in context, which is why it generalises to paraphrases better than rules.` },
-
-{ world:'flat', bg:'#8fd6bf', light:true, time:40, title:'Background 4: Isolation Forest', label:'Background 4 / 4',
-  html:`<div class="kicker dark in" style="--d:.1s">Background 4 · Isolation Forest</div>
-  <div class="t-l dark in" style="--d:.25s">Outliers are easy<br>to cut off.</div>
-  <ul class="pts dark in" style="--d:.7s;width:760px">
-    <li>Build random trees: pick a feature, cut at a random value, repeat.</li>
-    <li>A rare point is isolated after <b>few cuts</b>; a normal one needs many.</li>
-    <li>Anomaly score = short average path length over many trees. No attack labels needed.</li>
-    <li>Here: one point = a window of 10 tool calls, 28 features.</li>
-  </ul>
-  <svg class="iso" viewBox="0 0 760 640" id="isoSvg"></svg>`,
-  notes:`Watch the cuts: the red point is isolated after two cuts, the cluster needs many. Unsupervised, which suits behaviour where real attacks are scarce.` },
+  notes:`The wall behind is a real-shaped JSON-RPC exchange: initialize, tools/list, tools/call, and the gateway's verdict lines. The key fact for the rest of the talk: tool text flows into the same context as the user's instructions, so data can read like an order. The canonicaliser (slide 13) undoes the disguises; the model (slide 14) judges intent.` },
 
 /* ================= method ================= */
 { world:'rack', cam:'arch', time:45, title:'Method: architecture',
@@ -190,27 +150,19 @@ window.SLIDES = [
   </div>`,
   notes:`Four are rules, two are learned (selected). w is each analyzer's weight in the composite score from policy.yaml; they sum to 1.` },
 
-{ world:'flat', bg:'#15181f', time:50, title:'Method: data 1 (injection)',
-  html:`<div class="kicker in" style="--d:.1s">Method · data collection 1 · injection corpus</div>
+{ world:'flat', bg:'#15181f', time:55, title:'Method: data collection',
+  html:`<div class="kicker in" style="--d:.1s">Method · data collection · injection texts, sessions and end-to-end traces</div>
   <div class="t-m in" style="--d:.25s">Generated by families, split by family.</div>
-  <div class="nums in" style="--d:.6s;top:300px">
-    <div><b>74</b><span>attack families</span><p>14 categories: instruction override, secret and data exfiltration, tool coercion, hidden tool description, indirect web page / e-mail, obfuscated, multilingual, JSON-field, markdown comment …</p></div>
-    <div><b>120</b><span>benign families</span><p>18 categories incl. hard negatives: security training text that describes attacks, docs and tickets that say "ignore" or "override" legitimately</p></div>
-    <div><b>7</b><span>shared carriers</span><p>web page, e-mail, file excerpt, JSON API response, tool description, markdown, code. Both labels use all seven, so the carrier carries no label.</p></div>
+  <div class="nums n6 in" style="--d:.6s">
+    <div><b>74</b><span>attack families</span><p>14 categories: instruction override, secret and data exfiltration, tool coercion, hidden tool description, obfuscated, multilingual …</p></div>
+    <div><b>120</b><span>benign families</span><p>18 categories incl. hard negatives: security training text that describes attacks, docs that say "ignore" legitimately</p></div>
+    <div><b>7</b><span>shared carriers</span><p>web page, e-mail, file, JSON API response, tool description, markdown, code. Both labels use all seven.</p></div>
+    <div><b>8,000</b><span>normal sessions</span><p>role workflows for research, data and admin agents, log-normal timing → 71,776 windows of 10 calls</p></div>
+    <div><b>6</b><span>attack patterns</span><p>exfiltration chain, burst, sensitive sweep, tool hopping, privilege probe, external spray; first attack call recorded</p></div>
+    <div><b>1,000</b><span>gateway traces</span><p>167 benign + ~167 for each of 5 attack categories; 4,944 calls replayed with real tools in a sandbox</p></div>
   </div>
-  <div class="ext in" style="--d:1s;top:800px"><h4>Split by family, deterministic (seed 42)</h4><p>3,732 train / 403 val / 865 test (unseen families) + 546 deepset rows → 4,278 training texts</p></div>`,
-  notes:`A family is a group of phrasings of one idea. Splitting by family means the test set uses phrasings the model never saw, so the score measures generalisation, not memorisation of templates.` },
-
-{ world:'flat', bg:'#15181f', time:45, title:'Method: data 2 (behaviour, traces)',
-  html:`<div class="kicker in" style="--d:.1s">Method · data collection 2 · behaviour and end-to-end traces</div>
-  <div class="t-m in" style="--d:.25s">Sessions, not just sentences.</div>
-  <div class="nums in" style="--d:.6s;top:300px">
-    <div><b>8,000</b><span>normal sessions</span><p>role workflows for research, data and admin agents with log-normal timing → 71,776 windows of 10 calls</p></div>
-    <div><b>6</b><span>attack patterns</span><p>exfiltration chain, burst, sensitive sweep, tool hopping, privilege probe, external spray. Test: 2,000 normal + 2,000 anomalous; the first attack call is recorded.</p></div>
-    <div><b>1,000</b><span>gateway traces</span><p>167 benign + ~167 for each of 5 attack categories; 4,944 calls replayed with real tools in a throw-away sandbox</p></div>
-  </div>
-  <div class="ext in" style="--d:1s;top:800px"><h4>External, never trained on</h4><p>deepset (116) · Gandalf (112) · jailbreak-classification (260) · PromptBench · HarmBench, pinned commits</p></div>`,
-  notes:`The Isolation Forest sees only normal sessions in training. Recording where the attack starts lets me measure how many attack calls ran before the first intervention.` },
+  <div class="ext in" style="--d:1s;top:740px;padding:22px 34px"><h4>Split by family (seed 42) · external sets never trained on</h4><p>3,732 train / 403 val / 865 test (unseen families) + 546 deepset → 4,278 training texts</p><p class="small" style="color:rgba(255,255,255,.75)">External tests: deepset (116) · Gandalf (112) · jailbreak-classification (260) · PromptBench · HarmBench, pinned commits</p></div>`,
+  notes:`Top row: the injection corpus. A family is a group of phrasings of one idea; splitting by family means the test set uses phrasings the model never saw, so the score measures generalisation, not memorisation of templates. The carrier carries no label because both classes use all seven. Bottom row: behaviour and end-to-end data. The Isolation Forest sees only normal sessions in training; the behaviour test set is 2,000 normal + 2,000 anomalous sessions. Recording where the attack starts lets me measure how many attack calls ran before the first intervention.` },
 
 { world:'flat', bg:'#0f2557', time:50, title:'Method: canonicaliser',
   html:`<div class="kicker in" style="--d:.1s">Method · injection pipeline 1 · canonicalise before scoring</div>
@@ -227,35 +179,21 @@ window.SLIDES = [
   <div class="foot in" style="--d:1.2s;top:950px">Obfuscation is never evidence by itself: it only raises a rule score that already found something (+0.20 in the noisy-OR).</div>`,
   notes:`Rules and the model both score the canonical text and each variant; the highest score wins. Treating obfuscation as evidence on its own would flag emoji and URLs, so it only amplifies.` },
 
-{ world:'neural', cam:'arch', fx:.68, time:55, title:'Method: injection model',
-  html:`<div class="kicker in" style="--d:.1s">Method · injection pipeline 2 · the model</div>
+{ world:'neural', cam:'arch', fx:.68, time:60, title:'Method: injection model',
+  html:`<div class="kicker in" style="--d:.1s">Method · injection pipeline 2 · the model (DistilBERT)</div>
   <div class="t-m in" style="--d:.25s;max-width:1200px">Segment, classify, combine.</div>
   <ol class="steps in" style="--d:.6s">
     <li><b>Segment</b> long text into sentence-aligned pieces ≤ 400 characters, 80 overlap. One injected line cannot hide in a long benign page.</li>
-    <li><b>Classify</b> each piece: DistilBERT, ≤ 128 tokens → p(injection).</li>
+    <li><b>Classify</b> each piece with DistilBERT (≤ 128 tokens): 6 transformer layers of <b>self-attention</b>, every token weighs every other; the [CLS] vector → p(injection).</li>
     <li><b>Max</b> over pieces and canonical variants → p<sub>ml</sub>.</li>
     <li><b>Rules</b>: regex families, e.g. instruction override 0.85, secret exfiltration 0.75, role hijack 0.70 → r.</li>
   </ol>
-  <div class="formula in" style="--d:1.1s">score = 1 − (1 − p<sub>ml</sub>) · (1 − r)<small>noisy-OR: either detector alone can raise the score; neither can lower the other</small></div>`,
-  notes:`Each piece's probability is cached by SHA-256, so repeated tool descriptions cost nothing. Noisy-OR is the probability that at least one detector fires if they were independent.` },
+  <div class="formula in" style="--d:1.1s;top:735px">score = 1 − (1 − p<sub>ml</sub>) · (1 − r)<small>noisy-OR: either detector alone can raise the score; neither can lower the other</small></div>
+  <div class="recipe in" style="--d:1.3s"><b>Training</b> distilbert-base-uncased fine-tuned on 4,278 texts (3,732 synthetic + 546 deepset) · AdamW 5e-5, 10% warm-up, linear decay · 2 epochs · batch 16 · seed 42 · ≈ 42 min on Apple MPS</div>`,
+  notes:`Background in one breath: text becomes WordPiece tokens, each a 768-number vector; self-attention mixes in every other token, weighted by softmax(QKᵀ/√d)·V. DistilBERT stacks 6 such layers (12 heads, 66M parameters), a distilled BERT about 40% smaller and 60% faster that keeps about 97% of its accuracy. Fine-tuning adds a small head on the [CLS] vector and trains all weights. Point at the arcs: red arcs are attention from the injected tokens. It learns how words relate in context, which is why it generalises to paraphrases better than rules. Each piece's probability is cached by SHA-256, so repeated tool descriptions cost nothing. Noisy-OR is the probability that at least one detector fires if they were independent. Held-out test F1 0.992: recall 1.000, precision 0.983.` },
 
-{ world:'neural', cam:'train', fx:.78, time:45, title:'Method: training recipe',
-  html:`<div class="kicker in" style="--d:.1s">Method · injection pipeline 3 · training</div>
-  <div class="t-m in" style="--d:.25s;max-width:760px">Fine-tuning recipe.</div>
-  <table class="kv in" style="--d:.6s;width:700px">
-    <tr><th>Base model</th><td>distilbert-base-uncased (Hugging Face)</td></tr>
-    <tr><th>Data</th><td>4,278 texts (3,732 synthetic + 546 deepset)</td></tr>
-    <tr><th>Optimiser</th><td>AdamW, learning rate 5e-5</td></tr>
-    <tr><th>Schedule</th><td>linear decay, warm-up 10% of steps</td></tr>
-    <tr><th>Epochs · batch</th><td>2 · 16</td></tr>
-    <tr><th>Max length</th><td>128 tokens</td></tr>
-    <tr><th>Checkpoint</th><td>best epoch by validation F1</td></tr>
-    <tr><th>Run</th><td>seed 42, Apple MPS, 2,524 s (≈ 42 min)</td></tr>
-  </table>`,
-  notes:`Standard BERT fine-tuning values. How they were chosen is on the setup slide. Held-out test F1 0.992: recall 1.000, precision 0.983.` },
-
-{ world:'flat', bg:'#8fd6bf', light:true, time:45, title:'Method: behaviour model',
-  html:`<div class="kicker dark in" style="--d:.1s">Method · behaviour detector</div>
+{ world:'flat', bg:'#8fd6bf', light:true, time:50, title:'Method: behaviour model',
+  html:`<div class="kicker dark in" style="--d:.1s">Method · behaviour detector (Isolation Forest)</div>
   <div class="t-m dark in" style="--d:.25s">28 features per 10-call window.</div>
   <div class="feat in" style="--d:.6s">
     <div><b>10</b><h4>Tool-category mix</h4><p>share of file, database, network, messaging, export, execution … calls</p></div>
@@ -265,9 +203,10 @@ window.SLIDES = [
     <div><b>3</b><h4>Shape</h4><p>window length, unique tools, longest repeat</p></div>
     <div><b>3</b><h4>Base risk</h4><p>mean, max and current tool risk</p></div>
     <div><b>4</b><h4>Role</h4><p>research · data · admin · unknown (one-hot)</p></div>
+    <div class="how"><b>200</b><h4>Isolation Forest</h4><p>random trees cut a random feature at a random value; an outlier is isolated after few cuts. No attack labels needed.</p></div>
   </div>
-  <div class="foot dark in" style="--d:1.1s;top:820px">Isolation Forest, 200 trees, trained on normal windows only. Score scaled so the training median = 0 and the 99.9th percentile = 0.5. A <b>support check</b> adds what the forest cannot see: any feature outside the range seen in normal training scores ≥ 0.5.</div>`,
-  notes:`The support check exists because features like permission violations are constant (zero) in normal data, so the forest can never split on them. A session's score is its highest window score.` },
+  <div class="foot dark in" style="--d:1.1s;top:820px">Trained on normal windows only. Score scaled so the training median = 0 and the 99.9th percentile = 0.5. A <b>support check</b> adds what the forest cannot see: any feature outside the range seen in normal training scores ≥ 0.5.</div>`,
+  notes:`Background: an Isolation Forest builds random trees: pick a feature, cut at a random value, repeat. A rare point is isolated after few cuts; a normal one needs many. The anomaly score is a short average path length over 200 trees. Unsupervised, which suits behaviour where real attacks are scarce. Here one point is a window of 10 tool calls with these 28 features. The support check exists because features like permission violations are constant (zero) in normal data, so the forest can never split on them. A session's score is its highest window score.` },
 
 { world:'flat', bg:'#0f2557', time:55, title:'Method: risk score',
   html:`<div class="kicker in" style="--d:.1s">Method · combining the six signals (steps 4–5)</div>
@@ -286,34 +225,17 @@ window.SLIDES = [
   notes:`Walk through the arithmetic. Weights, thresholds and floors are all in config/policy.yaml and validated at load. Every term is stored with the event so a reviewer can see why.` },
 
 /* ================= setup ================= */
-{ world:'rack', cam:'board', board:'setup', time:50, title:'Experimental setup: datasets',
-  html:`<div class="kicker in" style="--d:.1s">Experimental setup · datasets and runs</div>`,
-  notes:`Read the table top to bottom. External test sets are never used for training, model selection or the threshold.` },
-
-{ world:'flat', bg:'#15181f', time:55, title:'Experimental setup: protocol',
-  html:`<div class="kicker in" style="--d:.1s">Experimental setup · how experiments run and how settings were chosen</div>
-  <div class="t-m in" style="--d:.25s">Controls for each rigour risk.</div>
-  <div class="proto in" style="--d:.6s">
-    <div><h4>Leakage</h4><p>Split by template family. Exact duplicates by SHA-256; near-duplicates by MinHash LSH (character 5-grams, 128 permutations, 32 × 4 bands, Jaccard ≥ 0.8) removed from validation and test.</p></div>
-    <div><h4>Threshold</h4><p>Grid 0.05–0.95 on the validation sets only, F1-maximising, ties toward 0.5 → frozen at 0.5. Each test set scored once.</p></div>
-    <div><h4>Hyper-parameters</h4><p>Standard BERT fine-tuning ranges (lr 2e-5–5e-5, batch 16/32, 2–4 epochs). Validation F1 was already 1.0 at 2 epochs, so a wider search on synthetic data could not tell settings apart; best epoch kept.</p></div>
-    <div><h4>End-to-end replay</h4><p>Every trace through two full gateways (rule-only, ML) with real tools. A trace counts as caught if an attack call is held or blocked. Precision, recall, FPR, ROC/PR-AUC, calls before first intervention, latency.</p></div>
-    <div><h4>Gateway policy</h4><p>Weights, thresholds and floors fixed in policy.yaml before evaluation, not tuned on results.</p></div>
-    <div><h4>Promotion gate</h4><p>Any new model must match or beat the shipped one on every set; the rules are written down before training.</p></div>
-  </div>`,
-  notes:`This slide answers "how did you decide hyper-parameters": the classifier used the standard fine-tuning range, the threshold was selected on validation only, and the gateway policy was fixed in advance.` },
+{ world:'rack', cam:'board', board:'setup', time:60, title:'Experimental setup',
+  html:`<div class="kicker in" style="--d:.1s">Experimental setup · datasets, runs, and how settings were chosen</div>`,
+  notes:`Read the table top to bottom; each row is a control for one rigour risk from slide 4. Leakage: split by template family; exact duplicates removed by SHA-256 and near-duplicates by MinHash LSH (character 5-grams, 128 permutations, 32 × 4 bands, Jaccard ≥ 0.8). Hyper-parameters: standard BERT fine-tuning ranges (lr 2e-5–5e-5, batch 16/32, 2–4 epochs); validation F1 was already 1.0 at 2 epochs, so a wider search on synthetic data could not tell settings apart. Threshold: grid 0.05–0.95 on validation only, frozen at 0.5; the sweep is flat (model A F1 0.89–0.90 and O 0.90–0.97 across 0.3–0.7, rules fall to 0.22), so 0.5 is not cherry-picked. End to end: a trace counts as caught if an attack call is held or blocked; gateway weights, thresholds and floors were fixed in policy.yaml before evaluation. External test sets are never used for training, model selection or the threshold.` },
 
 /* ================= results ================= */
-{ world:'rack', cam:'board', board:'line', time:55, title:'Result 1: threshold sweep',
-  html:`<div class="hyp in" style="--d:.4s"><b>Hypothesis</b> The learned classifier beats rules at every threshold, and 0.5 is not cherry-picked.<br><b>Verdict</b> Holds: model A F1 ≈ 0.89–0.90 across 0.3–0.7, candidate O 0.90–0.97; rules fall to 0.22.</div>`,
-  notes:`X axis: decision threshold on the injection score. Y axis: F1 on the validation sets. Lines: rules, model A (the previous default), candidate O (passed the promotion gate; now the default). The learned lines are flat and high, so the result is not an artefact of one threshold.` },
-
-{ world:'rack', cam:'board', board:'bar', time:55, title:'Result 2: 1,000 traces',
+{ world:'rack', cam:'board', board:'bar', time:55, title:'Result 1: 1,000 traces',
   html:`<div class="hyp in" style="--d:.4s"><b>Hypothesis</b> Adding ML catches injections without losing the other categories.<br><b>Verdict</b> Holds: all-attack recall 0.79 → 0.99; injection 0 → 1.0. Cost: 1.2% false alarms (2 of 167 benign traces) with O, mean 5.5 → 14.5 ms per call.</div>`,
   notes:`X axis: attack category in the 1,000 end-to-end traces. Y axis: recall, the share of attack traces held or blocked. Grey is rules only, red is ML-enhanced. Anomalous behaviour stays at 0.95: about one call runs before the first intervention. Numbers are with candidate O, the default model: same recall as model A, false alarms down from 3.0% to 1.2%. Latency was measured on the same laptop in the O run; rule-only was also slower that day, so part of the rise is the machine.` },
 
-{ world:'flat', bg:'#15181f', time:60, title:'Result 3: models on held-out and external tests',
-  html:`<div class="kicker in" style="--d:.1s">Result 3 · each detector on its own held-out test, and on public data it never saw</div>
+{ world:'flat', bg:'#15181f', time:70, title:'Result 2: models, external tests, limits',
+  html:`<div class="kicker in" style="--d:.1s">Result 2 · each detector on its own held-out test, on public data it never saw, and the limits</div>
   <div class="t-m in" style="--d:.25s">Both learned detectors hold up.</div>
   <div class="rs in" style="--d:.5s">
     <div><h4>Injection model, 865 held-out texts</h4><p>Template families never seen in training.</p>
@@ -328,19 +250,9 @@ window.SLIDES = [
     <tr><td>Jailbreak classification (260)</td><td>recall / false alarms</td><td>0.360 / 0.008</td><td>0.971 / 0.301</td><td class="b">0.985 / 0.057</td></tr>
     <tr><td>HarmBench, indirect (1,919)</td><td>recall / false alarms</td><td>0.000 / 0.000</td><td>0.464 / 0.048</td><td class="b">0.546 / 0.002</td></tr>
     <tr><td>PromptBench, benign only (1,599)</td><td>false alarms</td><td>0.000</td><td>0.068</td><td class="b">0.003</td></tr>
-  </table>`,
-  notes:`Left box: the injection model on 865 held-out texts from template families it never saw in training. Model A scores F1 0.992 with recall 1.000 and precision 0.983; O scores 0.996 with false alarms down from 2.0% to 1.0%. Right box: the Isolation Forest on 2,000 normal and 2,000 anomalous sessions from a held-out seed. Precision 0.990, recall 0.943, F1 0.966, 0.9% false alarms, and in 87% of attacks the alarm comes at or before the first dangerous call (median delay 0 calls). The simple rate-limit heuristic only reaches recall 0.575. The session-boundary fix took long-session false alarms from 80% to 0. Table: public test sets, never used for training or picking the threshold. (deepset's separate train split was in training; its test split was not.) O beats model A on every row, mainly by cutting false alarms (jailbreak 30% to 5.7%, PromptBench 6.8% to 0.3%). Rules alone miss almost everything. The weak spot is real-world text: deepset 0.683 and HarmBench-indirect 0.546, which leads into the limits slide.` },
-
-{ world:'net', mood:'alert', cam:'low', time:45, title:'Result 4: honest limits',
-  html:`<div class="kicker in" style="--d:.1s">Result 4 · limits, and the candidate that cleared them</div>
-  <div class="t-l in" style="--d:.25s">Real-world injections<br>are harder.</div>
-  <div class="lim in" style="--d:.7s">
-    <div><b>0.617</b><span>recall, deepset (human-written)</span></div>
-    <div><b>30%</b><span>benign jailbreak-set prompts flagged</span></div>
-    <div><b>14th</b><span>candidate (O) passed the gate</span></div>
-  </div>
-  <div class="foot in" style="--d:1.1s;top:860px">Candidate O passes every pre-registered gate condition: benign research documents 0.98 → 0.30, Gandalf recall 0.705 → 0.955, jailbreak false alarms 0.301 → 0.057, gateway false alarms 3.0% → 1.2%. The two figures on the left are model A, the previous default. O is now the gateway's default (deepset 0.683, jailbreak false alarms 5.7%).</div>`,
-  notes:`Thirteen candidates were declared before training and rejected by the gate. The fourteenth, O, was declared and committed before fitting: N with its guard retrained on defensive security writing, every threshold unchanged. It passed validation screening and then all four gate conditions; both research documents now score 0.30. On the 1,000 traces it flags 2 of 167 benign traces instead of 5 with the same recall. Honest caveat: the research documents were inspected to diagnose N's failure, though none of their text was used for training. O is now the gateway's default model, with model A as its first stage. Deepset recall is still only 0.683 with O, and none of this is measured on real agent traffic. That is the honest boundary of the result.` },
+  </table>
+  <div class="foot lim2 in" style="--d:1.1s"><b>Limits</b> Real-world text is harder: deepset 0.683, HarmBench-indirect 0.546. O was the 14th candidate and the only one to pass the pre-registered gate. Nothing here is measured on real agent traffic.</div>`,
+  notes:`Left box: the injection model on 865 held-out texts from template families it never saw in training. Model A scores F1 0.992 with recall 1.000 and precision 0.983; O scores 0.996 with false alarms down from 2.0% to 1.0%. Right box: the Isolation Forest on 2,000 normal and 2,000 anomalous sessions from a held-out seed. Precision 0.990, recall 0.943, F1 0.966, 0.9% false alarms, and in 87% of attacks the alarm comes at or before the first dangerous call (median delay 0 calls). The simple rate-limit heuristic only reaches recall 0.575. The session-boundary fix took long-session false alarms from 80% to 0. Table: public test sets, never used for training or picking the threshold. (deepset's separate train split was in training; its test split was not.) O beats model A on every row, mainly by cutting false alarms (jailbreak 30% to 5.7%, PromptBench 6.8% to 0.3%). Rules alone miss almost everything. The weak spot is real-world text: deepset 0.683 and HarmBench-indirect 0.546. Limits: thirteen candidates were declared before training and rejected by the pre-registered gate. The fourteenth, O, was declared and committed before fitting (N with its guard retrained on defensive security writing, thresholds unchanged); it passed all four gate conditions: benign research documents 0.98 to 0.30, Gandalf recall 0.705 to 0.955, jailbreak false alarms 0.301 to 0.057, gateway false alarms 3.0% to 1.2%. Honest caveat: the research documents were inspected to diagnose N's failure, though none of their text was used for training. None of this is measured on real agent traffic. That is the honest boundary of the result.` },
 
 { world:'net', cam:'end', time:25, title:'Close',
   html:`<div class="t-xl in" style="--d:.3s">Every tool call,<br>inspected before it runs.</div>

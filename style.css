@@ -267,3 +267,23 @@ body.boardview #frame .layer{background:none!important}
 .ext th{text-align:left;font:500 17px "Geist Mono";text-transform:uppercase;letter-spacing:.08em;color:#ff8a6b;padding:13px 20px}
 .ext td{padding:11px 20px}.ext tr+tr{border-top:1px solid rgba(255,255,255,.1)}
 .ext td.b{color:#fff;font-weight:600}
+
+/* 20-slide cut: merged layouts */
+.prob{position:absolute;left:124px;top:300px;width:1672px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 22px}
+.prob .lbl{grid-column:1/-1;font:500 20px "Geist Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#ff8a6b;margin:6px 0 -4px;text-shadow:0 1px 14px rgba(0,0,0,.6)}
+.prob>div:not(.lbl){padding:18px 22px;background:rgba(6,9,16,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:14px;border:1px solid rgba(255,255,255,.14)}
+.prob h4{margin:0 0 6px;font:500 27px Sora;letter-spacing:-.02em;color:#fff}
+.prob p{margin:0;font:400 21px/1.38 Geist;color:rgba(255,255,255,.88)}
+.pts.tight li{font-size:26px;line-height:1.4;margin-bottom:16px}
+.pts code{font:500 22px "Geist Mono";color:#ffd37a}
+.nums.n6{top:280px;width:1672px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px 44px}
+.nums.n6>div{width:auto}
+.nums.n6 b{font-size:72px}
+.nums.n6 span{font-size:27px;margin-top:2px}
+.nums.n6 p{font-size:20px;line-height:1.35;margin-top:4px}
+.recipe{position:absolute;left:124px;top:935px;width:760px;font:400 20px/1.4 Geist;color:rgba(255,255,255,.85);text-shadow:0 1px 14px rgba(0,0,0,.6)}
+.recipe b{font:500 18px "Geist Mono";text-transform:uppercase;letter-spacing:.1em;color:#ff8a6b;margin-right:10px}
+.feat .how{background:#14161c;box-shadow:6px 6px 0 #ef4a2a}
+.feat .how b,.feat .how h4{color:#fff}.feat .how p{color:rgba(255,255,255,.85)}
+.foot.lim2{top:915px;width:1672px;font-size:24px}
+.foot.lim2 b{font:500 20px "Geist Mono";text-transform:uppercase;letter-spacing:.1em;color:#ff8a6b;margin-right:10px}
