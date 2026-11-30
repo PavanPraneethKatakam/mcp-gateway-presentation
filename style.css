@@ -287,3 +287,70 @@ body.boardview #frame .layer{background:none!important}
 .feat .how b,.feat .how h4{color:#fff}.feat .how p{color:rgba(255,255,255,.85)}
 .foot.lim2{top:915px;width:1672px;font-size:24px}
 .foot.lim2 b{font:500 20px "Geist Mono";text-transform:uppercase;letter-spacing:.1em;color:#ff8a6b;margin-right:10px}
+
+/* motion for the flat method slides (7-12): staggered arrival + a looping 'one call moves through' highlight */
+@keyframes pop{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes lit{0%,100%{box-shadow:0 0 0 0 transparent}7%{box-shadow:0 0 0 2px var(--lc,#ffd37a),0 0 36px var(--lg,rgba(255,211,122,.5))}20%{box-shadow:0 0 0 0 transparent}}
+@keyframes ping{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(20,22,28,.35)}6%{transform:scale(1.3);box-shadow:0 0 0 14px rgba(20,22,28,0)}16%{transform:scale(1)}}
+@keyframes arr{0%,100%{opacity:.45}7%{opacity:1;color:#ffd37a}20%{opacity:.45}}
+.on .layers>.lrow:nth-child(1){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.70s both}
+.on .layers>.lrow:nth-child(2){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.92s both}
+.on .layers>.lrow:nth-child(3){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.14s both}
+.on .layers>.lrow:nth-child(4){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.36s both}
+.on .layers>.lrow:nth-child(1)>div{animation:lit 4.8s ease-in-out 2.20s infinite}
+.on .layers>.lrow:nth-child(2)>div{animation:lit 4.8s ease-in-out 3.40s infinite}
+.on .layers>.lrow:nth-child(3)>div{animation:lit 4.8s ease-in-out 4.60s infinite}
+.on .layers>.lrow:nth-child(4)>div{animation:lit 4.8s ease-in-out 5.80s infinite}
+.on .zones>div:nth-child(1){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.70s both}
+.on .zones>div:nth-child(2){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.85s both}
+.on .zones>div:nth-child(3){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.00s both}
+.on .zones>div:nth-child(4){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.15s both}
+.on .dflow>div:nth-child(1){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.30s both,lit 4.4s ease-in-out 2.60s infinite}
+.on .dflow>div:nth-child(2){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.45s both,lit 4.4s ease-in-out 3.70s infinite}
+.on .dflow>div:nth-child(3){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.60s both,lit 4.4s ease-in-out 4.80s infinite}
+.on .dflow>div:nth-child(4){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.75s both,lit 4.4s ease-in-out 5.90s infinite}
+.dflow>div{--lc:#8fb0ff;--lg:rgba(143,176,255,.5)}
+.on .kv.st tr:nth-child(1){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.70s both}
+.on .kv.st tr:nth-child(2){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.82s both}
+.on .kv.st tr:nth-child(3){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.94s both}
+.on .kv.st tr:nth-child(4){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.06s both}
+.on .dep>div:nth-child(1){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.00s both,lit 3.6s ease-in-out 2.20s infinite}
+.on .dep>div:nth-child(2){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.15s both,lit 3.6s ease-in-out 3.10s infinite}
+.on .dep>div:nth-child(3){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.30s both,lit 3.6s ease-in-out 4.00s infinite}
+.on .dep>div:nth-child(4){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.45s both,lit 3.6s ease-in-out 4.90s infinite}
+.dep>div{--lc:#3ecf8e;--lg:rgba(62,207,142,.45)}
+.on .flow>div:nth-child(1){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.60s both,lit 6.4s ease-in-out 1.80s infinite}
+.on .flow>div:nth-child(2){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.69s both,lit 6.4s ease-in-out 2.60s infinite}
+.on .flow>div:nth-child(3){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.78s both,lit 6.4s ease-in-out 3.40s infinite}
+.on .flow>div:nth-child(4){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.87s both,lit 6.4s ease-in-out 4.20s infinite}
+.on .flow>div:nth-child(5){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.96s both,lit 6.4s ease-in-out 5.00s infinite}
+.on .flow>div:nth-child(6){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.05s both,lit 6.4s ease-in-out 5.80s infinite}
+.on .flow>div:nth-child(7){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.14s both,lit 6.4s ease-in-out 6.60s infinite}
+.on .flow>div:nth-child(8){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.23s both,lit 6.4s ease-in-out 7.40s infinite}
+.on .flow>div:nth-child(1)::after{animation:arr 6.4s ease-in-out 2.20s infinite}
+.on .flow>div:nth-child(2)::after{animation:arr 6.4s ease-in-out 3.00s infinite}
+.on .flow>div:nth-child(3)::after{animation:arr 6.4s ease-in-out 3.80s infinite}
+.on .flow>div:nth-child(4)::after{animation:arr 6.4s ease-in-out 4.60s infinite}
+.on .flow>div:nth-child(5)::after{animation:arr 6.4s ease-in-out 5.40s infinite}
+.on .flow>div:nth-child(6)::after{animation:arr 6.4s ease-in-out 6.20s infinite}
+.on .flow>div:nth-child(7)::after{animation:arr 6.4s ease-in-out 7.00s infinite}
+.on .flow>div:nth-child(8)::after{animation:arr 6.4s ease-in-out 7.80s infinite}
+.on .six>div:nth-child(1){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.50s both}
+.on .six>div:nth-child(2){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.62s both}
+.on .six>div:nth-child(3){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.74s both}
+.on .six>div:nth-child(4){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.86s both}
+.on .six>div:nth-child(5){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.98s both}
+.on .six>div:nth-child(6){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.10s both}
+.on .six>div:nth-child(1) i{animation:ping 3.6s ease-out 1.60s infinite}
+.on .six>div:nth-child(2) i{animation:ping 3.6s ease-out 2.20s infinite}
+.on .six>div:nth-child(3) i{animation:ping 3.6s ease-out 2.80s infinite}
+.on .six>div:nth-child(4) i{animation:ping 3.6s ease-out 3.40s infinite}
+.on .six>div:nth-child(5) i{animation:ping 3.6s ease-out 4.00s infinite}
+.on .six>div:nth-child(6) i{animation:ping 3.6s ease-out 4.60s infinite}
+.on .nums.n6>div:nth-child(1){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.50s both}
+.on .nums.n6>div:nth-child(2){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.62s both}
+.on .nums.n6>div:nth-child(3){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.74s both}
+.on .nums.n6>div:nth-child(4){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.86s both}
+.on .nums.n6>div:nth-child(5){animation:pop .7s cubic-bezier(.2,.7,.1,1) 0.98s both}
+.on .nums.n6>div:nth-child(6){animation:pop .7s cubic-bezier(.2,.7,.1,1) 1.10s both}
+@media (prefers-reduced-motion: reduce){.on .layers *,.on .zones>div,.on .dflow>div,.on .kv.st tr,.on .dep>div,.on .flow>div,.on .flow>div::after,.on .six>div,.on .six i,.on .nums.n6>div{animation:none!important}}

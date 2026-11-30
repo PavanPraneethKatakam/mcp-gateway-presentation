@@ -105,9 +105,20 @@ function slideExtras(s){
   if (s.title==='Close') setTimeout(()=>sfx.chime(), 700);
   if (s.title==='Method: risk score') setTimeout(()=>sfx.deny(), 2200);
   if (/Isolation Forest/.test(s.title)) isoAnim();
+  if (s.title === 'Method: data collection') countUp();
   if (s.title === 'Method: risk score'){ const n = $('#needle i'); if (n){ n.style.left='0%'; setTimeout(()=>{ n.style.left='74.2%'; }, 900); setTimeout(()=>{ n.style.left='90%'; }, 2400); } }
 }
 
+// data slide: numbers count up from zero as each card arrives
+function countUp(){
+  document.querySelectorAll('.nums.n6 b').forEach((b, i) => {
+    const txt = b.textContent, target = parseInt(txt.replace(/,/g,''), 10); if (!target) return;
+    const t0 = performance.now() + 500 + i*120, dur = 1100;
+    const tick = now => { const k = Math.min(1, Math.max(0, (now - t0)/dur)); const e = 1 - Math.pow(1-k, 3);
+      b.textContent = Math.round(target*e).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(tick); else b.textContent = txt; };
+    b.textContent = '0'; requestAnimationFrame(tick);
+  });
+}
 // Isolation Forest: random cuts isolate the outlier quickly
 function isoAnim(){
   const svg = $('#isoSvg'); if (!svg) return; const NS='http://www.w3.org/2000/svg';
